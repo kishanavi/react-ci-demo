@@ -3,10 +3,12 @@ name: React CI Workflow
 
 # Eppothula intha workflow start aaganum nu solra idam (Trigger)
 on:
-  # Code GitHub-ku push pannum pothu start aagu
   push:
-    # 'main' branch-la push panna mattum intha workflow run aagu
     branches: [ "main" ]
+  # புதுசா ஒரு branch-ல இருந்து main-க்கு PR திறக்கும்போதும் CI ஓடணும்
+  pull_request:
+    branches: [ "main" ]
+
 
 # Enna velaiyellam seyyanum nu list panra idam
 jobs:
