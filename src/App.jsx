@@ -4,6 +4,7 @@ function App() {
   const userName = "Kisa";
 const age = 22;
 console.log(userName);
+console.log("PR test");
 
   return (
     <div style={{ padding: "24px", fontFamily: "sans-serif" }}>
