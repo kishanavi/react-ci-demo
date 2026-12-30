@@ -1,44 +1,64 @@
-#GitHub Actions tab-la intha per thaan kaattum
-name: React CI Workflow
+# GitHub Actions la kaattura workflow peru
+name: React CI/CD Workflow
 
-# Eppothula intha workflow start aaganum nu solra idam (Trigger)
+# Intha workflow eppo odanum nu solra idam
 on:
   push:
-    branches: [ "main" ]
-  # புதுசா ஒரு branch-ல இருந்து main-க்கு PR திறக்கும்போதும் CI ஓடணும்
+    branches: [ "main" ]        # main branch la push/merge pannumbothu odum
   pull_request:
-    branches: [ "main" ]
+    branches: [ "main" ]        # main ku Pull Request open pannumbothum check panna odum
 
+# GitHub Pages la site publish panna veniya permissions
+permissions:
+  contents: read                # code ah read panna permission
+  pages: write                  # Pages la site publish panna permission
+  id-token: write               # safe ah deploy panna token
 
-# Enna velaiyellam seyyanum nu list panra idam
+# Ore nerathula rendu deploy odi confusion varama thadukkum
+concurrency:
+  group: "pages"
+  cancel-in-progress: false     # odikittirukkura deploy ah pathiyila stop panna koodathu
+
 jobs:
-  # Job-oda per (inga 'build' nu vechirukom)
+  # 1. CI Job: code check panni build panra velai
   build:
-    # GitHub tharura puthu Linux (Ubuntu) server-la intha velai nadakkum
-    runs-on: ubuntu-latest
-
-    # Oru job-kulla varisaiya seyya vendiya steps
+    runs-on: ubuntu-latest      # GitHub oda Linux machine la run aagum
     steps:
-      # Step 1: Namma GitHub repo-la irukira code-a intha Ubuntu server-ku eduthutu va
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4          # repo code ah ulla edukkum
 
-      # Step 2: React code run panna Node.js install pannu
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v4        # Node.js 20 install pannum
         with:
-          # Node.js version 20 use pannu
           node-version: "20"
+          cache: "npm"                     # next time fast ah oda cache pannum
 
-      # Step 3: package.json-la irukira packages ellam (node_modules) install pannu
       - name: Install dependencies
-        run: npm install
+        run: npm ci                        # package-lock.json padi packages install pannum
 
-       # Step 3.5: Code-la unused variables, chinna syntax/style errors irukka nu check pannu (build-ku munnaadi)
       - name: Run Lint
-        # package.json-la irukira 'lint' script (oxlint)-a run pannu
-        run: npm run lint
+        run: npm run lint                  # code la error irukka nu oxlint vachu check pannum
 
-      # Step 4: React app-a build panni error ethavathu irukka nu check pannu (dist folder uruvaagum)
       - name: Build React app
-        run: npm run build
+        run: npm run build                 # React app ah dist folder ah build pannum
+
+      - name: Upload artifact
+        # main branch la push/merge panna mattum ithu nadakkum
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./dist"                   # build aana dist folder ah Pages ku pack panni vaikkum
+
+  # 2. CD Job: live website ah publish panra velai
+  deploy:
+    # main branch la push/merge panna mattum deploy nadakkum
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: build                           # build job Green Tick vantha mattum thaan ithu start aagum
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}  # create aana live URL ah kaattum
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4      # dist folder ah eduthu live website ah publish pannum
