@@ -1,6 +1,10 @@
 import './App.css'
 
 function App() {
+  const userName = "Kisa";
+const age = 22;
+console.log(userName);
+
   return (
     <div style={{ padding: "24px", fontFamily: "sans-serif" }}>
       <h1>My React CI/CD Demo</h1>
