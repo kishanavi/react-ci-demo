@@ -1,24 +1,42 @@
+#GitHub Actions tab-la intha per thaan kaattum
 name: React CI Workflow
 
+# Eppothula intha workflow start aaganum nu solra idam (Trigger)
 on:
+  # Code GitHub-ku push pannum pothu start aagu
   push:
+    # 'main' branch-la push panna mattum intha workflow run aagu
     branches: [ "main" ]
 
+# Enna velaiyellam seyyanum nu list panra idam
 jobs:
+  # Job-oda per (inga 'build' nu vechirukom)
   build:
+    # GitHub tharura puthu Linux (Ubuntu) server-la intha velai nadakkum
     runs-on: ubuntu-latest
 
+    # Oru job-kulla varisaiya seyya vendiya steps
     steps:
+      # Step 1: Namma GitHub repo-la irukira code-a intha Ubuntu server-ku eduthutu va
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Step 2: React code run panna Node.js install pannu
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
+          # Node.js version 20 use pannu
           node-version: "20"
 
+      # Step 3: package.json-la irukira packages ellam (node_modules) install pannu
       - name: Install dependencies
         run: npm install
 
+       # Step 3.5: Code-la unused variables, chinna syntax/style errors irukka nu check pannu (build-ku munnaadi)
+      - name: Run Lint
+        # package.json-la irukira 'lint' script (oxlint)-a run pannu
+        run: npm run lint
+
+      # Step 4: React app-a build panni error ethavathu irukka nu check pannu (dist folder uruvaagum)
       - name: Build React app
         run: npm run build
